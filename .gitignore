@@ -74,6 +74,17 @@ docs/TUTORIAL_NEWBIE.md
 docs/REDIS_GUIDE.md
 docs/LARAGON_POSTGRES_GUIDE.md
 docs/Proposal_KMIPN_JejakWakil_by_Narawang.docx
+docs/example/
+
+# Generated Word Documents (Proposals)
+*.docx
+*.doc
+!docs/templates/ # Don't ignore templates if any exist
+
+# Linting & caches
+frontend/.eslintcache
+frontend/.turbo/
+.eslintcache
 
 .agents/
 

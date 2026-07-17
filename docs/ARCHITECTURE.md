@@ -1,52 +1,57 @@
 # 🏗️ Arsitektur Sistem — JejakWakil
 
-Dokumen ini menjelaskan rancangan arsitektur sistem JejakWakil secara lengkap: topologi komponen, alur data, strategi caching, desain UI/UX, dan spesifikasi modul scraper & AI.
+Dokumen ini menjelaskan rancangan arsitektur sistem JejakWakil secara lengkap: topologi komponen, alur data, strategi caching, desain UI/UX, sistem keamanan anti-DDoS, dan spesifikasi modul scraper & AI.
 
 ---
 
-## 1. Topologi Sistem
+## 1. Topologi Sistem & Keamanan Lapis 4 (Anti-DDoS)
 
 ```
-                      ┌─────────────────────────┐
-                      │      User (Browser)      │
-                      └────────────┬────────────┘
-                                   │ HTTP
-                                   ▼
-                      ┌─────────────────────────┐
-                      │   Next.js Frontend       │
-                      │   localhost:3000          │
-                      └────────────┬────────────┘
-                                   │ REST API (JSON)
-                                   ▼
-                      ┌─────────────────────────┐
-                      │   FastAPI Backend         │
-                      │   localhost:8000          │
-                      └──────┬──────┬────────────┘
-                             │      │
-               ┌─────────────▼─┐  ┌▼──────────────────┐
-               │  Redis (6379) │  │  PostgreSQL (5432) │
-               │  Cache 1 Jam  │  │  Permanen 7 Hari   │
-               └───────────────┘  └───────────────────┘
-                                           │
-                              ┌────────────▼────────────┐
-                              │     Celery Worker        │
-                              │   (Async Task Queue)     │
-                              └────────────┬────────────┘
-                                           │
-               ┌───────────────────────────┼────────────────────────────┐
-               │                           │                            │
-     ┌─────────▼──────────┐   ┌────────────▼──────────┐   ┌────────────▼──────────┐
-     │  BeautifulSoup4     │   │  Playwright (Headless) │   │  Feedparser (RSS)     │
-     │  dpr.go.id          │   │  elhkpn.kpk.go.id      │   │  Google News RSS      │
-     │  infopemilu.kpu.go  │   │  putusan.mahkamahagung │   │  (20 berita/politisi) │
-     └────────────────────┘   └───────────────────────┘   └───────────────────────┘
-                                           │
-                              ┌────────────▼────────────┐
-                              │     Gemini 1.5 Flash     │
-                              │  - Klasifikasi sentimen  │
-                              │  - Ringkasan 3 paragraf  │
-                              └─────────────────────────┘
+                              [ Attack / User Request ]
+                                          │
+                                          ▼
+                             ┌─────────────────────────┐
+                             │ Lapis 1: Cloudflare WAF │ (DNS Proxy & DDoS Mitigation)
+                             └────────────┬────────────┘
+                                          │ HTTP/HTTPS (Filtered)
+                                          ▼
+                             ┌─────────────────────────┐
+                             │  Lapis 2: Nginx Proxy   │ (Reverse Proxy, limit_conn)
+                             └────────────┬────────────┘
+                                          │
+                  ┌───────────────────────┴───────────────────────┐
+                  ▼                                               ▼
+     ┌─────────────────────────┐                     ┌─────────────────────────┐
+     │   Next.js Frontend      │                     │   FastAPI Backend       │ (SlowAPI rate limit)
+     │   localhost:3000        │                     │   localhost:8000        │ (Lapis 3: Rate Limiting)
+     └─────────────────────────┘                     └────────────┬────────────┘
+                                                                  │ REST API (JSON)
+                                                                  ▼
+                                                    ┌─────────────────────────┐
+                                                    │  Lapis 4: Cache & DB    │
+                                                    │  - Redis (Warm Cache)   │
+                                                    │  - PostgreSQL (Cold DB) │
+                                                    └─────────────┬───────────┘
+                                                                  │
+                                                    ┌─────────────▼───────────┐
+                                                    │      Celery Worker      │ (Async Task Queue)
+                                                    └─────────────┬───────────┘
+                                                                  │
+                      ┌───────────────────────────────────────────┼───────────────────────────────────────────┐
+                      │                                           │                                           │
+            ┌─────────▼──────────┐                   ┌────────────▼──────────┐                   ┌────────────▼──────────┐
+            │  BeautifulSoup4     │                   │  Playwright (Headless) │                   │  Feedparser (RSS)     │
+            │  dpr.go.id          │                   │  elhkpn.kpk.go.id      │                   │  Google News RSS      │
+            │  infopemilu.kpu.go  │                   │  putusan.mahkamahagung │                   │  (20 berita/politisi) │
+            └────────────────────┘                   └───────────────────────┘                   └───────────────────────┘
+                                                                  │
+                                                    ┌─────────────▼───────────┐
+                                                    │     Gemini 1.5 Flash    │
+                                                    │  - Klasifikasi sentimen │
+                                                    │  - Ringkasan 3 paragraf │
+                                                    └─────────────────────────┘
 ```
+
 
 ---
 
@@ -115,28 +120,45 @@ src/
 ├── app/
 │   ├── page.tsx                  ← Halaman Beranda (Search)
 │   ├── politician/
-│   │   └── [slug]/page.tsx       ← Halaman Profil Politisi
-│   └── about/page.tsx            ← Halaman Tentang Platform
+│   │   └── [slug]/page.tsx       ← Halaman Profil Politisi (SSR)
+│   ├── analytics/
+│   │   └── page.tsx              ← Halaman Global Analytics (Statistik Aggregate DPR)
+│   └── about/page.tsx            ← Halaman Tentang Platform & Formulir Koreksi Data
 │
 └── components/
     ├── ui/
     │   ├── SearchBar.tsx          ← Input + debounce 300ms
     │   ├── FilterPanel.tsx        ← Dropdown Partai/Dapil/Komisi
     │   └── ResultCard.tsx         ← Kartu hasil pencarian
-    └── profile/
-        ├── BioCard.tsx            ← Identitas dasar (foto, partai, dapil)
-        ├── LhkpnChart.tsx         ← Recharts LineChart tren kekayaan
-        ├── AttendancePie.tsx      ← Recharts PieChart kehadiran sidang
-        ├── LegalPanel.tsx         ← Kasus hukum KPK/MA
-        ├── NewsSentimentCard.tsx  ← Berita terkelompok per sentimen
-        └── AiSummary.tsx          ← Panel ringkasan Gemini AI
+    ├── profile/
+    │   ├── BioCard.tsx            ← Identitas dasar (foto, partai, dapil)
+    │   ├── LhkpnChart.tsx         ← Recharts LineChart tren kekayaan
+    │   ├── AttendancePie.tsx      ← Recharts PieChart kehadiran sidang
+    │   ├── LegalPanel.tsx         ← Kasus hukum KPK/MA
+    │   ├── NewsSentimentCard.tsx  ← Berita terkelompok per sentimen
+    │   └── AiSummary.tsx          ← Panel ringkasan Gemini AI
+    └── analytics/
+        ├── AggregateWealth.tsx    ← Total kekayaan DPR kolektif
+        ├── CommissionStats.tsx    ← Rata-rata tingkat kehadiran per komisi
+        └── SentimentRatio.tsx     ← Rasio sentimen berita parlemen
 ```
+
+### Panduan Desain Visual & Kenyamanan Pengguna (Anti-AI Slop)
+
+Untuk menghindari estetika yang terlalu mencolok/kaku (AI Slop) sekaligus merepresentasikan warna nasional Indonesia (Merah Putih) secara premium, platform didesain dengan konsep **Sleek Formal-Lightweight** menggunakan palet warna kustom berikut:
+
+*   **Background (Cream-Warm)**: Menggunakan warna dasar krem hangat (`#FAF6F0` atau `#FFFDF9`). Warna ini memberikan kehangatan visual, ramah di mata untuk waktu baca lama, dan tidak melelahkan mata dibanding putih murni (#FFFFFF) yang menyilaukan.
+*   **Warna Utama (Maroon)**: `#800020` (Burgundy/Maroon). Merupakan representasi formal dari warna Merah Bendera Indonesia, namun dengan tingkat saturasi rendah yang terlihat elegan, profesional, dan berwibawa di mata juri.
+*   **Typography (Inter / Plus Jakarta Sans)**: Menggunakan variasi ukuran yang jelas dengan warna teks utama arang gelap (`#1A1A1A`) untuk keterbacaan yang tajam di atas latar belakang krem hangat.
+
 
 ### Strategi Data Fetching
 
 - **Search & Filter**: Client-side fetch dengan debounce 300ms → `GET /api/search`
 - **Halaman Profil**: Server Component SSR → `GET /api/politician/{slug}` (SEO-friendly)
+- **Global Analytics**: Incremental Static Regeneration (ISR) setiap 12 jam → `GET /api/analytics`
 - **Cold Search**: Polling setiap 2 detik selama scraping berlangsung di background
+
 
 ---
 
@@ -305,3 +327,36 @@ CREATE INDEX idx_politicians_fts
 | **Total** | **~Rp 130** | **~Rp 3.400/siklus 7 hari** |
 
 > Gemini hanya dipanggil 1× per politisi per 7 hari, berapapun jumlah user yang mengakses.
+
+---
+
+## 10. Skema Pertahanan Keamanan & Mitigasi DDoS
+
+Untuk menjamin ketersediaan platform dari serangan penolakan layanan (DDoS) yang termotivasi politik atau serangan bot spaming, platform JejakWakil dilengkapi sistem pertahanan 4 lapis:
+
+### 10.1 Lapis 1: Cloudflare WAF & Edge Cache
+- **Fungsi**: Proxy DNS yang menyembunyikan IP publik server backend yang asli.
+- **Mitigasi**: 
+  - Melakukan *rate limiting* pada request IP mencurigakan sebelum menyentuh VPS server.
+  - Memblokir bot spaming yang tidak memiliki browser header valid.
+  - Melakukan caching aset statis frontend di CDN global Cloudflare.
+
+### 10.2 Lapis 2: Nginx Connection Limiting
+- **Fungsi**: Sebagai reverse proxy server di tingkat OS.
+- **Konfigurasi**:
+  - `limit_req_zone`: Membatasi jumlah request per detik dari satu IP address (`15 req/sec`).
+  - `limit_conn_zone`: Membatasi jumlah koneksi aktif serentak per IP address (`10 connections`).
+  - Header validation: Membuang request tanpa User-Agent atau request dengan metode HTTP tidak standar.
+
+### 10.3 Lapis 3: SlowAPI (FastAPI Application Rate Limiter)
+- **Fungsi**: Memproteksi resource backend API secara spesifik menggunakan Redis.
+- **Penerapan**:
+  - Endpoint `/api/search` dibatasi maksimal **60 request per menit per IP**.
+  - Endpoint `/api/politician/{slug}` dibatasi maksimal **30 request per menit per IP**.
+  - Jika limit tercapai, FastAPI langsung mengembalikan HTTP status `429 Too Many Requests` secara instan tanpa melakukan query database.
+
+### 10.4 Lapis 4: Redis Cache Protection
+- **Fungsi**: Mencegah query database yang merusak performa I/O PostgreSQL.
+- **Penerapan**:
+  - Spammer yang merequest halaman profil politisi secara berulang-ulang akan selalu dilayani oleh cache memori Redis (<50ms). PostgreSQL dibiarkan aman tanpa beban I/O query yang berat.
+
