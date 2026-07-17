@@ -20,7 +20,7 @@ export default function GlobalAnalytics() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-[1360px] mx-auto">
       {/* Header Halaman */}
       <section className="space-y-1.5 border-b border-[#0A2540]/10 pb-2">
         <h1 className="text-2xl font-black text-[#0F172A]">

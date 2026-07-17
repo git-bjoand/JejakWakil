@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { mockPoliticians, Politician } from "../lib/mockData";
-import { Search, Filter, Shield, Award, Users, Landmark, AlertCircle, ArrowRight, Newspaper, FileText, CheckCircle, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Search, Filter, Shield, Award, Users, Landmark, AlertCircle, ArrowRight, Newspaper, FileText, CheckCircle, ChevronLeft, ChevronRight, Calendar, Scale, BarChart3, Fingerprint } from "lucide-react";
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -98,57 +98,64 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
-      {/* 1. Hero Section Split 2-Kolom (Kiri: Teks Tetap, Kanan: Slide Gambar Gedung Full) */}
-      <section className="w-full max-w-7xl mx-auto rounded-xl border border-[#0A2540]/15 bg-white shadow-sm flex flex-col md:flex-row overflow-hidden h-auto md:h-[350px]">
-        {/* Kolom Kiri: Teks Tetap & Statistik (Sisi Informasi) */}
-        <div className="w-full md:w-3/5 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+      {/* 1. Hero Section Split 2-Kolom (Khas DPR RI: Aksen Emas & Latar Belakang Gradasi 50/50) */}
+      <section className="w-full max-w-[1360px] mx-auto rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col md:flex-row overflow-hidden h-auto md:h-[350px]">
+
+        {/* Kolom Kiri: Teks Tetap, Gradasi Navy Halus, Aksen Emas (50% Lebar) */}
+        <div className="w-full md:w-1/2 p-5 sm:p-8 flex flex-col justify-between space-y-5 bg-gradient-to-br from-white to-[#0A2540]/5">
           <div className="space-y-3">
             <div className="space-y-1">
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#0A2540]/10 text-[#0A2540]">
-                E-Government Portal · KMIPN VIII 2026
+                Portal Keterbukaan Informasi Publik
               </span>
               <p className="text-[10px] text-[#64748B] font-extrabold tracking-widest uppercase">
-                PORTAL DATA INTEGRITAS NASIONAL
+                INTEGRATED LEGISLATIVE TRACKING SYSTEM
               </p>
             </div>
-            <h1 className="text-2xl sm:text-3.5xl font-black tracking-tight text-[#0F172A] leading-tight">
-              TRANSPARANSI REKAM JEJAK <br />
-              <span className="text-[#0A2540]">WAKIL RAKYAT INDONESIA</span>
-            </h1>
+
+            {/* Judul Utama dengan Garis Aksen Emas Vertikal khas Web DPR RI */}
+            <div className="border-l-4 border-[#D97706] pl-3.5 space-y-0.5">
+              <h1 className="text-2xl sm:text-3.2xl font-black tracking-tight text-[#0F172A] leading-none">
+                TRANSPARANSI DATA &
+              </h1>
+              <h2 className="text-2xl sm:text-3.2xl font-black tracking-tight text-[#0A2540] leading-none">
+                REKAM JEJAK PARLEMEN
+              </h2>
+            </div>
+
             <p className="text-xs sm:text-sm text-[#475569] font-bold leading-relaxed text-justify">
-              Agregator independen menyajikan presensi sidang paripurna, tren laporan harta kekayaan e-LHKPN KPK, dan rekam perkara hukum resmi Mahkamah Agung secara objektif. Menyajikan data apa adanya untuk akuntabilitas publik.
+              Selamat datang di portal independen monitoring kinerja legislatif. Akses data valid mengenai kehadiran sidang paripurna dewan, pelaporan e-LHKPN KPK, serta rekam perkara hukum MA secara terbuka demi mewujudkan demokrasi yang transparan.
             </p>
           </div>
 
           {/* Statistik Cepat */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-center font-bold text-[10px] sm:text-xs">
-            <div className="p-1.5 bg-[#F8FAFC] border border-slate-200 rounded">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center font-bold text-[10px] sm:text-xs">
+            <div className="p-1.5 bg-white border border-slate-200 rounded shadow-sm">
               <span className="text-[#0A2540] text-sm sm:text-base font-black block">580</span>
-              <span className="text-[8px] text-[#64748B] uppercase tracking-wider">Anggota DPR</span>
+              <span className="text-[8px] text-[#64748B] uppercase tracking-wider">Anggota Dewan</span>
             </div>
-            <div className="p-1.5 bg-[#F8FAFC] border border-slate-200 rounded">
+            <div className="p-1.5 bg-white border border-slate-200 rounded shadow-sm">
               <span className="text-[#0A2540] text-sm sm:text-base font-black block">11</span>
               <span className="text-[8px] text-[#64748B] uppercase tracking-wider">Komisi Kerja</span>
             </div>
-            <div className="p-1.5 bg-[#F8FAFC] border border-slate-200 rounded">
+            <div className="p-1.5 bg-white border border-slate-200 rounded shadow-sm">
               <span className="text-[#0A2540] text-sm sm:text-base font-black block">100%</span>
               <span className="text-[8px] text-[#64748B] uppercase tracking-wider">Data Faktual</span>
             </div>
-            <div className="p-1.5 bg-[#F8FAFC] border border-slate-200 rounded">
+            <div className="p-1.5 bg-white border border-slate-200 rounded shadow-sm">
               <span className="text-[#0A2540] text-sm sm:text-base font-black block">&lt; 1 Detik</span>
               <span className="text-[8px] text-[#64748B] uppercase tracking-wider">Kecepatan Muat</span>
             </div>
           </div>
         </div>
 
-        {/* Kolom Kanan: Slider Gambar Gedung Penuh (DPR & Istana) */}
-        <div className="w-full md:w-2/5 h-[200px] md:h-full relative overflow-hidden bg-slate-100 shrink-0 border-t md:border-t-0 md:border-l border-slate-200">
+        {/* Kolom Kanan: Slider Gambar Gedung Penuh (DPR & Istana - 50% Lebar) */}
+        <div className="w-full md:w-1/2 h-[200px] md:h-full relative overflow-hidden bg-slate-100 shrink-0 border-t md:border-t-0 md:border-l border-slate-200">
           {slideImages.map((img, idx) => (
             <div
               key={idx}
-              className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-1000 ease-in-out ${
-                idx === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
-              }`}
+              className={`absolute inset-0 w-full h-full bg-cover bg-center transition-opacity duration-1000 ease-in-out ${idx === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
+                }`}
               style={{
                 backgroundImage: `url('${img}')`,
               }}
@@ -163,9 +170,8 @@ export default function Home() {
                 <button
                   key={dotIdx}
                   onClick={() => setCurrentSlide(dotIdx)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all ${
-                    dotIdx === currentSlide ? "bg-[#0A2540] w-3" : "bg-[#0A2540]/30"
-                  }`}
+                  className={`w-1.5 h-1.5 rounded-full transition-all ${dotIdx === currentSlide ? "bg-[#0A2540] w-3" : "bg-[#0A2540]/30"
+                    }`}
                 />
               ))}
             </div>
@@ -188,7 +194,50 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. Informasi Sumber Data Resmi (Tabel Validitas) */}
+      {/* 2. Menu Layanan Akses Informasi Cepat (Mengadaptasi Menu Ikon Beranda dpr.go.id) */}
+      <section className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Link href="/analytics" className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 hover:border-[#0A2540] transition-colors group">
+          <div className="w-10 h-10 rounded bg-[#0A2540]/5 flex items-center justify-center text-[#0A2540] group-hover:bg-[#0A2540] group-hover:text-white transition-colors shrink-0">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-extrabold text-xs text-[#0F172A]">Keaktifan Rapat</h4>
+            <p className="text-[10px] text-[#64748B] font-bold">Rasio presensi sidang komisi</p>
+          </div>
+        </Link>
+
+        <a href="#search-section" className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 hover:border-[#0A2540] transition-colors group">
+          <div className="w-10 h-10 rounded bg-[#0A2540]/5 flex items-center justify-center text-[#0A2540] group-hover:bg-[#0A2540] group-hover:text-white transition-colors shrink-0">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-extrabold text-xs text-[#0F172A]">Laporan Harta</h4>
+            <p className="text-[10px] text-[#64748B] font-bold">Tren nominal kekayaan LHKPN</p>
+          </div>
+        </a>
+
+        <Link href="/about" className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 hover:border-[#0A2540] transition-colors group">
+          <div className="w-10 h-10 rounded bg-[#0A2540]/5 flex items-center justify-center text-[#0A2540] group-hover:bg-[#0A2540] group-hover:text-white transition-colors shrink-0">
+            <Scale className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-extrabold text-xs text-[#0F172A]">Kepatuhan Hukum</h4>
+            <p className="text-[10px] text-[#64748B] font-bold">Rekam amar putusan Mahkamah Agung</p>
+          </div>
+        </Link>
+
+        <Link href="/about" className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm flex items-center gap-3 hover:border-[#0A2540] transition-colors group">
+          <div className="w-10 h-10 rounded bg-[#0A2540]/5 flex items-center justify-center text-[#0A2540] group-hover:bg-[#0A2540] group-hover:text-white transition-colors shrink-0">
+            <Fingerprint className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-extrabold text-xs text-[#0F172A]">Formulir G2C</h4>
+            <p className="text-[10px] text-[#64748B] font-bold">Aduan verifikasi koreksi data</p>
+          </div>
+        </Link>
+      </section>
+
+      {/* 3. Informasi Sumber Data Resmi (Tabel Validitas) */}
       <section className="max-w-7xl mx-auto p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-3">
         <h3 className="text-xs font-extrabold text-[#0A2540] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-1">
           <FileText className="w-3.5 h-3.5" /> Referensi & Validitas Sumber Data Platform
@@ -225,8 +274,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Panel Pencarian & Penyaringan Data */}
-      <section className="max-w-7xl mx-auto space-y-3">
+      {/* 4. Panel Pencarian & Penyaringan Data */}
+      <section id="search-section" className="max-w-7xl mx-auto space-y-3">
         <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
           <h2 className="text-base font-extrabold text-[#0F172A] flex items-center gap-1.5">
             <Search className="w-4 h-4 text-[#0A2540]" /> Saring & Cari Anggota Dewan
@@ -296,7 +345,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. Hasil Grid Anggota DPR (Padat & Rapih) */}
+      {/* 5. Hasil Grid Anggota DPR (Padat & Rapih) */}
       <section className="space-y-4 max-w-7xl mx-auto">
         <div className="flex items-center justify-between border-b border-slate-200 pb-1 text-xs font-bold text-[#0A2540]">
           <span>Daftar Anggota DPR Terfilter ({filteredPoliticians.length})</span>
@@ -362,7 +411,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* 5. Umpan Berita Parlemen Terkini (Tata Letak 2/3 - 1/3 Tanpa Agenda Rapat) */}
+      {/* 6. Umpan Berita Parlemen Terkini (Tata Letak 2/3 - 1/3) */}
       <section className="space-y-4 max-w-7xl mx-auto">
         <div className="flex items-center justify-between border-b-2 border-[#0A2540] pb-1 text-xs font-bold text-[#0A2540]">
           <h3 className="font-extrabold text-sm text-[#0F172A] flex items-center gap-1.5">
@@ -451,7 +500,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* 6. Banner Promosi Global Analytics */}
+      {/* 7. Banner Promosi Global Analytics */}
       <section className="bg-gradient-to-r from-[#0A2540]/5 to-[#0A2540]/10 border border-[#0A2540]/10 rounded-xl p-5 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="space-y-1 flex-grow text-center md:text-left">
           <span className="inline-flex items-center gap-1 text-[9px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-[#0A2540]/10 text-[#0A2540]">
@@ -468,7 +517,7 @@ export default function Home() {
           href="/analytics"
           className="px-4 py-2.5 bg-[#0A2540] text-[#F8FAFC] rounded font-bold text-xs hover:bg-[#0A2540]/90 transition-colors flex items-center justify-center gap-1.5 shrink-0 group shadow-sm shadow-[#0A2540]/15"
         >
-          <Landmark className="w-3.5 h-3.5" /> Buka Analisis Global 
+          <Landmark className="w-3.5 h-3.5" /> Buka Analisis Global
           <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </section>

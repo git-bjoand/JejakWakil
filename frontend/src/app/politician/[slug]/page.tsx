@@ -51,7 +51,7 @@ export default function PoliticianProfile() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-[1360px] mx-auto">
       {/* Tombol Kembali (Kompak) */}
       <button
         onClick={() => router.push("/")}
@@ -79,7 +79,7 @@ export default function PoliticianProfile() {
               {politician.name.substring(0, 2)}
             </div>
           </div>
-          
+
           <div className="space-y-2.5 text-center sm:text-left flex-grow">
             <div className="space-y-0.5">
               <span className="inline-flex items-center gap-1 text-[9px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded bg-[#0A2540]/10 text-[#0A2540]">
@@ -89,7 +89,7 @@ export default function PoliticianProfile() {
                 {politician.name}
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#475569] font-bold">
               <div className="flex items-center justify-center sm:justify-start gap-1.5">
                 <Landmark className="w-3.5 h-3.5 text-[#0A2540]" />
@@ -108,7 +108,7 @@ export default function PoliticianProfile() {
                 <span>Dapil: {politician.dapil}</span>
               </div>
             </div>
-            
+
             <p className="text-[10px] text-[#64748B] font-bold">
               Sumber Data Profil: Data Resmi Sekretariat Jenderal DPR RI ↗
             </p>
@@ -164,7 +164,7 @@ export default function PoliticianProfile() {
             </h3>
             <span className="text-[10px] font-bold text-[#64748B]">Tahun Lapor: 2019-2024</span>
           </div>
-          
+
           <div className="h-60 w-full text-[10px] sm:text-xs font-semibold">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={politician.lhkpn_data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -196,7 +196,7 @@ export default function PoliticianProfile() {
             </h3>
             <span className="text-[10px] font-bold text-[#64748B]">Rapat Masa Sidang</span>
           </div>
-          
+
           <div className="flex flex-col sm:flex-row items-center justify-around h-60">
             {/* Pie Chart */}
             <div className="w-36 h-36">
@@ -219,7 +219,7 @@ export default function PoliticianProfile() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            
+
             {/* Legend / Detail */}
             <div className="space-y-2 text-xs font-bold text-[#475569]">
               <div className="text-center sm:text-left">
@@ -251,7 +251,7 @@ export default function PoliticianProfile() {
         <h3 className="font-extrabold text-xs text-[#0A2540] uppercase tracking-wider border-b border-slate-100 pb-1">
           ⚖️ Rekam Kasus Hukum Resmi (MA & KPK)
         </h3>
-        
+
         {politician.legal_cases.length > 0 ? (
           <div className="space-y-2">
             {politician.legal_cases.map((c, index) => (
@@ -289,7 +289,7 @@ export default function PoliticianProfile() {
                 Tercatat Bersih dari Kasus Pidana Korupsi
               </h4>
               <p className="text-[11px] leading-relaxed">
-                Tidak ditemukan riwayat amar putusan bersalah atas kasus tindak pidana korupsi yang berkekuatan hukum tetap (*inkracht*) di basis data Direktori Putusan Mahkamah Agung RI.
+                Tidak ditemukan riwayat amar putusan bersalah atas kasus tindak pidana korupsi yang berkekuatan hukum tetap di basis data Direktori Putusan Mahkamah Agung RI.
               </p>
             </div>
           </div>
@@ -315,13 +315,12 @@ export default function PoliticianProfile() {
                       {news.media} · {news.tanggal}
                     </span>
                     <span
-                      className={`text-[9px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded ${
-                        news.sentimen === "POSITIF"
+                      className={`text-[9px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded ${news.sentimen === "POSITIF"
                           ? "bg-[#059669]/10 text-[#059669]"
                           : news.sentimen === "NEGATIF"
-                          ? "bg-[#E11D48]/10 text-[#E11D48]"
-                          : "bg-slate-200 text-[#475569]"
-                      }`}
+                            ? "bg-[#E11D48]/10 text-[#E11D48]"
+                            : "bg-slate-200 text-[#475569]"
+                        }`}
                     >
                       {news.sentimen}
                     </span>
