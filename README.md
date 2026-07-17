@@ -3,7 +3,7 @@
 > **"Ketik nama, dapatkan fakta, pantau kinerjanya secara objektif."**
 >
 > Proyek Inovasi E-Government (Sub-bidang Government to Citizen - G2C) untuk ajang **KMIPN VIII 2026 di PNUP Makassar**.
-> Dikembangkan oleh **Tim Narawang**.
+> Dikembangkan oleh **Tim Panarawang**.
 
 ---
 
@@ -99,6 +99,22 @@ jejakwakil/
 ## 🚀 Quick Start & Panduan Instalasi
 Silakan baca panduan lengkap instalasi lokal dan konfigurasi database di:
 👉 [docs/SETUP.md](file:///d:/project/lomba/jejakwakil/docs/SETUP.md)
+
+---
+
+## 👥 Tim Panarawang
+
+| Peran | Nama | NIM |
+|---|---|---|
+| **Ketua** | Bagastio Putra Joandri | 2411081005 |
+| **Anggota** | Sultan Muhammad Alfatih | 2511083007 |
+| **Anggota** | Vinny Aulia Utami | 2511082006 |
+
+**Dosen Pembimbing**: Ainil Mardiah, S.ST., M.Cs.
+
+**Institusi**: Politeknik Negeri Padang
+**Ajang**: KMIPN VIII 2026 — Politeknik Negeri Ujung Pandang (PNUP), Makassar
+**Kategori**: E-Government (Government to Citizen / G2C)
 
 ---
 

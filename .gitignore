@@ -68,3 +68,13 @@ backend/pip-delete-this-directory.txt
 # Databases/Local instances
 *.db
 *.sqlite3
+
+# Personal Learning Guides
+docs/TUTORIAL_NEWBIE.md
+docs/REDIS_GUIDE.md
+docs/LARAGON_POSTGRES_GUIDE.md
+docs/Proposal_KMIPN_JejakWakil_by_Narawang.docx
+
+.agents/
+
+

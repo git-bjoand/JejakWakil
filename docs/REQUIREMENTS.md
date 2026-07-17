@@ -1,134 +1,183 @@
-# Dokumen Kebutuhan Sistem (System Requirements Specification - SRS)
-## Proyek: JejakWakil
+# 📋 Spesifikasi Kebutuhan Sistem (SRS) — JejakWakil
 
-Platform agregasi data publik dan rekam jejak pejabat publik Indonesia berbasis *web intelligence* dan kecerdasan buatan, dirancang untuk mendukung transparansi demokrasi menyongsong Indonesia Emas 2045.
-
----
-
-## 1. Konteks & Latar Belakang
-
-### 1.1 Masalah Utama (Problem Statements)
-1. **Asimetri Informasi Pemilu**: Masyarakat Indonesia antusias memilih (partisipasi Pemilu 2024 mencapai 81,78%), namun 62% memilih tanpa mengetahui rekam jejak kandidat karena data tersebar di berbagai portal pemerintah yang terpisah-pisah dan sulit diakses.
-2. **Kerentanan Hoaks**: Ketiadaan portal satu pintu yang menyediakan data objektif membuat pemilih rentan terhadap hoaks bertema politik yang meningkat pesat selama tahun politik.
-3. **Risiko Hukum Pembuat Platform**: Pembuat platform independen rentan terjerat UU ITE jika menyajikan opini subyektif atau sistem penilaian/scoring yang dianggap menyudutkan salah satu pihak.
-
-### 1.2 Solusi
-JejakWakil hadir sebagai **agregator data publik independen** yang bersih dari opini editorial. Platform mengotomatiskan penarikan data dari 5+ sumber resmi negara (KPU, KPK, DPR, Mahkamah Agung, dan Media Terverifikasi), menyajikannya secara visual, terstruktur, serta meminimalkan risiko hukum melalui mekanisme atribusi sumber langsung (sumber primer) pada tiap baris data.
+Platform agregasi data publik dan rekam jejak anggota DPR RI berbasis web intelligence dan kecerdasan buatan, untuk mendukung transparansi demokrasi menyongsong Indonesia Emas 2045.
 
 ---
 
-## 2. Batasan Proyek (Project Scope)
+## 1. Latar Belakang & Problem Statement
 
-### 2.1 Yang Masuk Dalam Scope (In-Scope)
-- Agregasi profil dasar anggota DPR RI Periode 2024-2029.
-- Visualisasi data LHKPN (Kekayaan) tahunan dari tahun 2019 s/d 2024.
-- Pencarian status hukum (KPK & Mahkamah Agung) terkait Tipikor.
-- Persentase kehadiran rapat sidang paripurna DPR RI.
-- Agregasi 20 berita terbaru dari Google News RSS dengan pengelompokan sentimen otomatis (Positif/Negatif/Netral) menggunakan LLM.
-- Pembuatan ringkasan otomatis (AI Summary) yang strictly objektif tanpa penilaian kualitatif.
-- Penyaringan (filtering) politisi berdasarkan Provinsi, Partai Politik, Komisi DPR, dan Jabatan.
-- Disclaimer hukum yang terlihat jelas di setiap bagian data.
+### 1.1 Konteks
 
-### 2.2 Yang Tidak Masuk Dalam Scope (Out-of-Scope)
-- Sistem penilaian, rating, pemberian skor (e.g., 8/10), atau label baik/buruk.
-- Data pribadi sensitif yang tidak bersifat konsumsi publik (alamat rumah tinggal, nomor HP pribadi, nama anak/istri/suami).
-- Data pemilu tingkat DPRD Kabupaten/Kota (fokus awal pada tingkat nasional/DPR RI).
-- Fitur pencarian wakil berdasarkan NIK atau pemetaan otomatis lokasi koordinat pengguna (Cek Wakilku diganti dengan sistem Filter Wilayah yang lebih aman dan terukur).
-- Fitur komparasi side-by-side (SBS) politisi (dihapus untuk mereduksi kompleksitas UI di perangkat mobile).
+Indonesia menunjukkan tingkat partisipasi Pemilu 2024 yang tinggi (**81,78%**), namun terdapat paradoks mendasar: **62% pemilih mengaku tidak mengetahui rekam jejak kandidat** yang mereka pilih. Hal ini terjadi karena data resmi tersebar di 5+ portal pemerintah yang terpisah, tidak terintegrasi, dan sulit diakses oleh masyarakat awam.
 
----
+### 1.2 Masalah yang Diidentifikasi
 
-## 3. Arsitektur Teknologi (Tech Stack)
+| # | Masalah | Dampak |
+|---|---|---|
+| P-1 | Data rekam jejak anggota DPR tersebar di KPU, KPK, DPR.go.id, dan MA secara terpisah | Pemilih tidak bisa mendapat gambaran menyeluruh |
+| P-2 | Tidak ada portal satu-pintu yang menyajikan data LHKPN, kehadiran, dan kasus hukum secara bersamaan | Informasi kunci tidak terjangkau masyarakat biasa |
+| P-3 | Ketiadaan data objektif mendorong penyebaran hoaks bertema politik | Keputusan pemilih dipengaruhi informasi tidak valid |
+| P-4 | Pembuat platform independen rentan terjerat UU ITE jika menyajikan penilaian subjektif | Inovasi civic-tech terhambat risiko hukum |
 
-### 3.1 Frontend (Presentation Layer)
-- **Framework**: Next.js 14 (App Router, Tailwind CSS, TypeScript).
-- **Library Visualisasi**: Recharts (untuk grafik LHKPN dan Kehadiran).
-- **Icons**: Lucide React.
-- **Responsive**: Mobile-First Design (Akses utama dioptimalkan untuk perangkat mobile).
+### 1.3 Solusi: JejakWakil
 
-### 3.2 Backend (Application Layer)
-- **Framework**: FastAPI (Python 3.11+) - Menawarkan eksekusi asinkronus yang cepat untuk operasi scraping dan query database.
-- **ORM & Database Connection**: SQLAlchemy + Psycopg2.
-- **Scraper & Parser**:
-  - BeautifulSoup4 (Parsing HTML statis).
-  - Playwright (Eksploitasi data dinamis berbasis JavaScript).
-  - Feedparser (Membaca XML/RSS Feed Google News).
-- **AI Integrator**: Google Generative AI SDK (Gemini API - Model `gemini-1.5-flash` untuk performa cepat dan biaya rendah).
-
-### 3.3 Database & Cache (Data Layer)
-- **Primary Database**: PostgreSQL (Supabase / Lokal) untuk penyimpanan cache permanen data hasil scraping.
-- **Caching Layer**: Redis untuk menyimpan response API selama 1 jam guna mencegah pemblokiran IP (Rate Limit) dari server pemerintah dan mengurangi latensi request pengguna.
+JejakWakil hadir sebagai **agregator data publik independen** yang:
+- Mengotomatiskan penarikan data dari 5+ sumber resmi negara secara real-time
+- Menyajikannya secara visual dan terstruktur dalam satu antarmuka
+- Menggunakan AI hanya untuk meringkas fakta — bukan untuk memberikan penilaian
+- Menerapkan **Legal Safety by Design**: zero-opinion, zero-scoring, full source attribution
 
 ---
 
-## 4. Kebutuhan Fungsional (Functional Requirements)
+## 2. Ruang Lingkup Proyek (Scope)
 
-### 4.1 Modul Pencarian dan Eksplorasi (Search & Filter)
-- **FR-1**: Sistem harus menyediakan kolom pencarian teks berdasarkan nama politisi.
-- **FR-2**: Sistem harus menyediakan penyaringan (filter) data berdasarkan:
-  - Provinsi / Daerah Pemilihan (Dapil)
-  - Partai Politik
-  - Komisi DPR (Komisi I - XI)
-  - Jabatan Aktif
+### 2.1 Dalam Scope (MVP Lomba)
 
-### 4.2 Modul Agregasi Data Politisi (Politician Profile)
-- **FR-3 (Identitas Dasar)**: Menyajikan Foto, Nama Lengkap, Partai, Dapil, Jabatan, dan Periode yang bersumber langsung dari KPU/DPR RI.
-- **FR-4 (LHKPN)**: Menyajikan grafik tren kekayaan tahunan dari e-LHKPN KPK.
-- **FR-5 (Integritas/Hukum)**: Menyajikan data status hukum (Tersangka/Terpidana/Bebas) dari rilis resmi KPK/MA. Jika bersih, tampilkan status "Tidak ditemukan rekam kasus".
-- **FR-6 (Kehadiran)**: Menyajikan persentase kehadiran sidang paripurna. Jika data kosong dari DPR, tampilkan "Data tidak disediakan oleh lembaga terkait".
-- **FR-7 (Berita & Sentimen)**: Menampilkan 20 berita Google News yang dikelompokkan ke dalam tab Positif, Negatif, dan Netral menggunakan Gemini API.
-- **FR-8 (Ringkasan AI)**: Menghasilkan ringkasan profil 3 paragraf (Latar Belakang, Kinerja, Integritas) secara otomatis dengan gaya penulisan netral dan objektif.
+- ✅ Profil 580 anggota DPR RI Periode 2024–2029
+- ✅ Visualisasi riwayat kekayaan LHKPN tahunan (2019–2024)
+- ✅ Status hukum dari rilis resmi KPK & Mahkamah Agung
+- ✅ Persentase kehadiran sidang paripurna DPR RI
+- ✅ Agregasi 20 berita Google News dengan klasifikasi sentimen otomatis
+- ✅ Ringkasan otomatis 3 paragraf oleh Gemini AI (strictly objektif)
+- ✅ Filter berdasarkan Provinsi, Partai, Komisi DPR, dan Jabatan
+- ✅ Disclaimer hukum & tautan sumber primer di setiap data
 
-### 4.3 Modul Atribusi dan Disclaimer Hukum
-- **FR-9**: Sistem wajib menautkan URL sumber asli pada setiap jenis data yang ditampilkan.
-- **FR-10**: Sistem harus menampilkan tanggal dan waktu pengambilan data (Scraped Timestamp).
-- **FR-11**: Sistem harus memiliki halaman khusus "Tentang Platform" yang memuat profil pembuat, disclaimer independensi, form pelaporan/koreksi data, dan landasan hukum UU KIP No 14/2008.
+### 2.2 Di Luar Scope (Eksplisit Tidak Dikerjakan)
+
+- ❌ Sistem rating, scoring, atau label "baik/buruk" apapun
+- ❌ Data pribadi non-publik (alamat rumah, nomor HP, nama keluarga)
+- ❌ Data legislatif tingkat DPRD Kabupaten/Kota
+- ❌ Fitur komparasi side-by-side antar politisi
+- ❌ Login pengguna atau penyimpanan riwayat pencarian
 
 ---
 
-## 5. Kebutuhan Non-Fungsional (Non-Functional Requirements)
+## 3. Kebutuhan Fungsional (Functional Requirements)
 
-### 5.1 Kinerja (Performance)
-- **NFR-1**: Response time halaman profil politisi yang sudah pernah di-cache di Redis harus di bawah 500ms.
-- **NFR-2**: Proses pencarian awal (Cold Search/Scraping perdana) tidak boleh melebihi 15 detik sebelum data tersimpan di database.
+### FR-1: Modul Pencarian & Filter
 
-### 5.2 Keamanan & Hukum (Security & Compliance)
-- **NFR-3 (Kepatuhan robots.txt)**: Scraper harus dikonfigurasi untuk mematuhi aturan crawling dari masing-masing web pemerintah guna menghindari IP blocking.
-- **NFR-4 (Tanpa Penyimpanan Data Pengguna)**: Sistem tidak boleh menyimpan data identitas pencari (e.g. log pencarian, akun login) untuk menjaga kerahasiaan dan kepatuhan privasi.
+| ID | Kebutuhan |
+|---|---|
+| FR-1.1 | Sistem menyediakan kolom pencarian teks berdasarkan nama politisi dengan debounce 300ms |
+| FR-1.2 | Sistem menyediakan filter berdasarkan: Provinsi/Dapil, Partai Politik, Komisi DPR (I-XI), Jabatan Aktif |
+| FR-1.3 | Hasil pencarian menampilkan kartu singkat: foto, nama, partai, dapil, komisi |
+| FR-1.4 | Sistem menerapkan fuzzy name matching untuk menangani variasi penulisan nama |
 
-### 5.3 Keandalan & Error Handling (Reliability)
-- **NFR-5**: Jika server target (seperti dpr.go.id) down, backend harus menangkap error tersebut dan menampilkan state data "Tidak dapat terhubung ke sumber" tanpa menyebabkan crash pada seluruh aplikasi.
-- **NFR-6**: Sistem harus menggunakan *Fuzzy Name Matching* untuk menangani perbedaan penulisan nama antara data KPU, KPK, dan Berita (misal: "Bambang Wuryanto" vs "Bambang Pacul").
+### FR-2: Modul Profil Politisi
+
+| ID | Kebutuhan | Sumber Data |
+|---|---|---|
+| FR-2.1 | Menampilkan identitas dasar: foto, nama, partai, dapil, komisi, periode | KPU / DPR.go.id |
+| FR-2.2 | Menampilkan grafik garis tren kekayaan LHKPN tahunan (2019–2024) | e-LHKPN KPK |
+| FR-2.3 | Menampilkan grafik donat persentase kehadiran sidang paripurna | DPR.go.id |
+| FR-2.4 | Menampilkan daftar kasus hukum atau status "Tidak ditemukan rekam kasus" | KPK / Putusan MA |
+| FR-2.5 | Menampilkan 20 berita Google News terkelompok per sentimen (Positif/Negatif/Netral) | Google News RSS + Gemini |
+| FR-2.6 | Menampilkan ringkasan 3 paragraf objektif hasil Gemini AI | Gemini 1.5 Flash |
+
+### FR-3: Modul Atribusi & Legalitas
+
+| ID | Kebutuhan |
+|---|---|
+| FR-3.1 | Setiap jenis data wajib memiliki tautan URL ke sumber primer resmi |
+| FR-3.2 | Sistem menampilkan timestamp kapan data terakhir diambil (scraped_at) |
+| FR-3.3 | Halaman "Tentang Platform" memuat profil tim, disclaimer independensi, landasan hukum UU KIP No. 14/2008 |
+| FR-3.4 | Jika data tidak tersedia dari sumber, sistem menampilkan pesan eksplisit ("Data tidak tersedia dari sumber resmi") — bukan nilai kosong atau error |
+
+### FR-4: Modul Teknis (Caching & Async)
+
+| ID | Kebutuhan |
+|---|---|
+| FR-4.1 | Sistem menggunakan Redis sebagai layer cache pertama (TTL 1 jam) |
+| FR-4.2 | Sistem menggunakan PostgreSQL sebagai penyimpanan permanen (data dianggap valid selama 7 hari) |
+| FR-4.3 | Proses scraping pada cold search dijalankan sebagai Celery background task — tidak memblokir response ke user |
+| FR-4.4 | Frontend melakukan polling status task setiap 2 detik selama scraping berlangsung |
 
 ---
 
-## 6. Aliran Data Utama (Data Flow)
+## 4. Kebutuhan Non-Fungsional (Non-Functional Requirements)
+
+### 4.1 Performa
+
+| ID | Kebutuhan |
+|---|---|
+| NFR-1 | Response time profil dari Redis cache: < 50ms |
+| NFR-2 | Response time profil dari PostgreSQL: < 500ms |
+| NFR-3 | Cold search (scraping perdana): maksimal 30 detik di background, user mendapat feedback progres |
+
+### 4.2 Keamanan & Hukum
+
+| ID | Kebutuhan |
+|---|---|
+| NFR-4 | Scraper wajib mematuhi `robots.txt` dari setiap situs target |
+| NFR-5 | Tidak ada data identitas pengguna yang disimpan (no login, no tracking) |
+| NFR-6 | Semua kredensial (API key, DB password) disimpan di file `.env` — tidak boleh ada di kode |
+| NFR-7 | Platform tidak menampilkan penilaian subjektif dalam bentuk apapun |
+
+### 4.3 Keandalan
+
+| ID | Kebutuhan |
+|---|---|
+| NFR-8 | Jika satu sumber data gagal (misal: e-LHKPN down), modul lain tetap berjalan — partial data boleh ditampilkan |
+| NFR-9 | Scraper mengimplementasikan jeda acak 1–3 detik antar request untuk menghindari IP blocking |
+| NFR-10 | Sistem menangani perubahan struktur HTML sumber eksternal secara graceful (try-except dengan fallback) |
+
+### 4.4 Aksesibilitas & UX
+
+| ID | Kebutuhan |
+|---|---|
+| NFR-11 | Antarmuka responsif (mobile-first), dapat diakses di layar ≥ 320px |
+| NFR-12 | Halaman profil dapat di-render oleh server (SSR/SSG) untuk keperluan SEO |
+
+---
+
+## 5. Aliran Data Utama (Data Flow)
 
 ```
-[ User Search / Filter ]
-         │
-         ▼
-[ Cek Cache Redis (1 Jam) ] ─── (Ada) ───► [ Tampilkan ke Frontend ]
-         │
-       (Tidak Ada)
-         │
-         ▼
-[ Cek Database PostgreSQL ] ─── (Ada) ───► [ Tampilkan & Update Cache ]
-         │
-       (Tidak Ada / Expired)
-         │
-         ▼
-[ Jalankan Scraper Pipeline ]
-  ├── 1. Scrape KPU/DPR (Identitas)
-  ├── 2. Scrape LHKPN KPK (Kekayaan)
-  ├── 3. Scrape KPK & MA (Status Hukum)
-  ├── 4. Scrape RSS Google News (Berita)
-         │
-         ▼
-[ Pemrosesan Gemini AI ]
-  ├── Klasifikasi Sentimen Berita
-  └── Pembuatan Ringkasan Profil Objektif
-         │
-         ▼
-[ Simpan ke Database & Cache ] ──────────► [ Tampilkan ke Frontend ]
+[ User: Ketik Nama Politisi ]
+          │
+          ▼
+[ Frontend kirim: GET /api/search?q=... ]
+          │
+          ▼
+[ Backend: Cek Redis Cache ]
+          │
+   ┌──────┴──────┐
+HIT (< 1 jam)  MISS
+   │             │
+   ▼             ▼
+Kirim data  [ Cek PostgreSQL ]
+instan           │
+          ┌──────┴──────┐
+       Segar          Expired / Tidak Ada
+       (< 7 hari)         │
+          │               ▼
+          ▼       [ Kirim respons: "sedang diproses" ]
+      Push ke      [ Jalankan Celery Task: ]
+      Redis          1. Scrape KPU/DPR   (BeautifulSoup)
+      Kirim data     2. Scrape e-LHKPN   (Playwright)
+                     3. Scrape MA        (Playwright)
+                     4. Scrape News RSS  (Feedparser)
+                                │
+                                ▼
+                       [ Gemini AI: ]
+                         - Klasifikasi sentimen
+                         - Generate ringkasan
+                                │
+                                ▼
+                    [ Simpan ke PostgreSQL + Redis ]
+                    [ Frontend: polling selesai → render data ]
 ```
+
+---
+
+## 6. Definisi Selesai (Definition of Done)
+
+Proyek dianggap siap demo lomba apabila:
+
+- [ ] Halaman Beranda (search + filter) dapat menampilkan hasil pencarian
+- [ ] Halaman Profil menampilkan minimal: identitas, LHKPN chart, kehadiran chart, berita, AI summary
+- [ ] Database telah di-pre-populate dengan minimal 30 politisi populer
+- [ ] Semua data memiliki tautan sumber primer
+- [ ] Cold search tidak memblokir UI (Celery background task aktif)
+- [ ] Health check endpoint berfungsi dan menunjukkan status semua komponen
+- [ ] Halaman Tentang memuat profil Tim Panarawang dan disclaimer hukum
