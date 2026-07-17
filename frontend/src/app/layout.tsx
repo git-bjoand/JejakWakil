@@ -93,6 +93,9 @@ export default function RootLayout({
             <div className="text-xs text-[#64748B] flex flex-col items-center md:items-end">
               <span>Diinisiasi oleh <b>Panarawang</b></span>
               <span className="mt-1">Politeknik Negeri Padang © 2026</span>
+              <Link href="/admin/login" className="text-[10px] text-[#0A2540] hover:underline font-bold mt-1.5 flex items-center gap-1">
+                🔒 Portal Operator (G2E)
+              </Link>
             </div>
           </div>
         </footer>

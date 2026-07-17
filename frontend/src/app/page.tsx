@@ -53,47 +53,36 @@ export default function Home() {
   const commissions = ["Semua", ...Array.from(new Set(mockPoliticians.map((p) => p.commission)))];
   const provinces = ["Semua", ...Array.from(new Set(mockPoliticians.map((p) => p.province)))];
 
-  // Data Berita Parlemen Terkini (Simulasi Live Feed)
-  const [hotNews] = useState([
-    {
-      judul: "DPR RI Selaraskan Pembahasan Rencana Undang-Undang Hukum Nasional Bersama Kejaksaan Agung",
-      media: "Antara News",
-      tanggal: "17 Juli 2026",
-      image: "https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=600&auto=format&fit=crop",
-      snippet: "Sidang paripurna Komisi III DPR RI membahas penguatan instrumen hukum nasional dan pencegahan tindak pidana korupsi lintas daerah secara intensif."
-    },
-    {
-      judul: "Ketua DPR Tekankan Pentingnya Evaluasi Penggunaan Anggaran Pendidikan 20% APBN",
-      media: "Detikcom",
-      tanggal: "17 Juli 2026",
-      image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=200&auto=format&fit=crop",
-      snippet: "DPR mendorong verifikasi penyaluran anggaran agar tepat sasaran di daerah tertinggal."
-    },
-    {
-      judul: "DPR RI Pimpin Delegasi Kerjasama Bilateral Energi Bersama Parlemen Uni Eropa",
-      media: "Kompas",
-      tanggal: "16 Juli 2026",
-      image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=200&auto=format&fit=crop",
-      snippet: "Komisi VII DPR RI menyepakati poin transisi energi berkelanjutan menuju target emisi nol bersih."
-    },
-    {
-      judul: "Badan Legislasi DPR RI Bahas Draf Regulasi Baru Keamanan Siber Nasional",
-      media: "Tempo",
-      tanggal: "15 Juli 2026",
-      image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=200&auto=format&fit=crop",
-      snippet: "Rapat kerja Komisi I dan Kemenkominfo menyepakati penajaman sanksi bagi penyalahgunaan data."
-    }
-  ]);
+  interface NewsItem {
+    judul: string;
+    media: string;
+    tanggal: string;
+    image: string;
+    snippet: string;
+    link: string;
+    sentimen: string;
+  }
 
-  const [isLoadingNews, setIsLoadingNews] = useState(false);
+  const [hotNews, setHotNews] = useState<NewsItem[]>([]);
+  const [isLoadingNews, setIsLoadingNews] = useState(true);
 
-  // Simulasikan pemanggilan real-time feed politik saat halaman dimuat
+  // Ambil live news feed dari API Next.js kita
   useEffect(() => {
-    setIsLoadingNews(true);
-    const timer = setTimeout(() => {
-      setIsLoadingNews(false);
-    }, 500);
-    return () => clearTimeout(timer);
+    async function fetchLiveNews() {
+      try {
+        setIsLoadingNews(true);
+        const res = await fetch("/api/news");
+        if (res.ok) {
+          const data = await res.json();
+          setHotNews(data);
+        }
+      } catch (err) {
+        console.error("Gagal memuat live news feed:", err);
+      } finally {
+        setIsLoadingNews(false);
+      }
+    }
+    fetchLiveNews();
   }, []);
 
   return (
@@ -433,8 +422,8 @@ export default function Home() {
                 <div className="w-full h-[200px] sm:h-[260px] rounded overflow-hidden relative bg-slate-100 border border-slate-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={hotNews[0].image}
-                    alt={hotNews[0].judul}
+                    src={hotNews[0]?.image || "https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=600"}
+                    alt={hotNews[0]?.judul || "Berita Parlemen"}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute top-3 left-3 bg-[#0A2540] text-[#F8FAFC] text-[9px] font-black uppercase px-2 py-0.5 rounded shadow">
@@ -444,24 +433,34 @@ export default function Home() {
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[10px] text-[#64748B] font-extrabold">
-                    <span className="text-[#0A2540]">{hotNews[0].media}</span>
+                    <span className="text-[#0A2540]">{hotNews[0]?.media}</span>
                     <span>·</span>
-                    <span className="flex items-center gap-1">{hotNews[0].tanggal}</span>
+                    <span className="flex items-center gap-1">{hotNews[0]?.tanggal}</span>
                   </div>
                   <h4 className="font-black text-base sm:text-xl text-[#0F172A] hover:text-[#0A2540] transition-colors leading-tight">
-                    <a href="#" onClick={(e) => e.preventDefault()}>{hotNews[0].judul}</a>
+                    <a href={hotNews[0]?.link || "#"} target="_blank" rel="noopener noreferrer">
+                      {hotNews[0]?.judul}
+                    </a>
                   </h4>
                   <p className="text-xs sm:text-sm text-[#475569] font-medium leading-relaxed text-justify">
-                    {hotNews[0].snippet} Portal berita e-Government DPR RI menyajikan rangkuman peristiwa legislasi dan rapat koordinasi antar komisi kerja parlemen ter-update secara berkala.
+                    {hotNews[0]?.snippet}
                   </p>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold">
-                <a href="#" onClick={(e) => e.preventDefault()} className="text-[#0A2540] hover:underline">
+                <a href={hotNews[0]?.link || "#"} target="_blank" rel="noopener noreferrer" className="text-[#0A2540] hover:underline">
                   Buka Artikel Lengkap ↗
                 </a>
-                <span className="text-[10px] text-[#64748B]">Editor: Admin Portal</span>
+                <span className={`px-2 py-0.5 rounded text-[9px] uppercase tracking-wide ${
+                  hotNews[0]?.sentimen === "POSITIF"
+                    ? "bg-[#059669]/10 text-[#059669]"
+                    : hotNews[0]?.sentimen === "NEGATIF"
+                    ? "bg-[#E11D48]/10 text-[#E11D48]"
+                    : "bg-slate-200 text-[#475569]"
+                }`}>
+                  Sentimen: {hotNews[0]?.sentimen || "NETRAL"}
+                </span>
               </div>
             </div>
 
@@ -488,9 +487,18 @@ export default function Home() {
                       <span className="text-[#0A2540]">{news.media}</span>
                       <span>·</span>
                       <span>{news.tanggal}</span>
+                      <span className={`ml-auto text-[8px] uppercase px-1.5 py-0.5 rounded ${
+                        news.sentimen === "POSITIF"
+                          ? "bg-[#059669]/10 text-[#059669]"
+                          : news.sentimen === "NEGATIF"
+                          ? "bg-[#E11D48]/10 text-[#E11D48]"
+                          : "bg-slate-100 text-[#64748B]"
+                      }`}>
+                        {news.sentimen}
+                      </span>
                     </div>
                     <h5 className="font-bold text-[11px] sm:text-xs text-[#0F172A] hover:text-[#0A2540] transition-colors leading-snug line-clamp-2">
-                      <a href="#" onClick={(e) => e.preventDefault()}>{news.judul}</a>
+                      <a href={news.link} target="_blank" rel="noopener noreferrer">{news.judul}</a>
                     </h5>
                   </div>
                 </div>

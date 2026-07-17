@@ -152,8 +152,7 @@ Dokumen ini menggambarkan perjalanan pengguna (user journey) di setiap skenario 
 [Menu → Tentang]
     │
     ├─ Deskripsi platform (visi & misi)
-    ├─ Tim Panarawang (foto, nama, peran)
-    ├─ Dosen Pembimbing
+    ├─ Keterangan Tim Pengembang (Panarawang PNP)
     ├─ Disclaimer independensi (bukan afiliasi partai manapun)
     ├─ Landasan hukum: UU KIP No. 14 Tahun 2008
     └─ Tautan sumber data resmi yang digunakan
